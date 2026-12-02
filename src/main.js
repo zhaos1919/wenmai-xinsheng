@@ -1,3 +1,5 @@
+import './yuntai.js';
+
 const cases = [
   {
     name: '凤饰', mark: '◆', record: 4, exhibit: 9,
@@ -23,7 +25,9 @@ let results = [];
 
 const comparison = document.querySelector('#comparison-panel');
 const openComparison = document.querySelector('#open-comparison');
-const closeComparison = comparison.querySelector('.muse-close');
+const panels = { crown: comparison, yuntai: document.querySelector('#yuntai-panel') };
+const exhibitButtons = document.querySelectorAll('[data-exhibit]');
+let activeExhibit = 'crown';
 
 function setStep(activeStep) {
   for (const step of comparison.querySelectorAll('[data-step]')) {
@@ -35,21 +39,42 @@ function setStep(activeStep) {
   }
 }
 
-openComparison.addEventListener('click', () => {
-  comparison.hidden = false;
-  openComparison.setAttribute('aria-expanded', 'true');
-  round.querySelector('h2').focus();
-});
-
-closeComparison.addEventListener('click', () => {
-  comparison.hidden = true;
+function closePanel(returnFocus = true) {
+  panels[activeExhibit].hidden = true;
   openComparison.setAttribute('aria-expanded', 'false');
-  openComparison.focus();
+  if (returnFocus) openComparison.focus();
+}
+
+openComparison.addEventListener('click', () => {
+  const panel = panels[activeExhibit];
+  panel.hidden = false;
+  openComparison.setAttribute('aria-expanded', 'true');
+  panel.querySelector('h2').focus();
 });
 
-comparison.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') closeComparison.click();
-});
+for (const panel of Object.values(panels)) {
+  panel.querySelector('.muse-close').addEventListener('click', () => closePanel());
+  panel.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closePanel();
+  });
+}
+
+for (const button of exhibitButtons) {
+  button.addEventListener('click', () => {
+    if (button.dataset.exhibit === activeExhibit) return;
+    closePanel(false);
+    activeExhibit = button.dataset.exhibit;
+    openComparison.setAttribute('aria-controls', panels[activeExhibit].id);
+
+    for (const tab of exhibitButtons) {
+      tab.setAttribute('aria-pressed', String(tab === button));
+    }
+    for (const section of document.querySelectorAll('[data-scene]')) {
+      section.hidden = section.dataset.scene !== activeExhibit;
+    }
+    loadExhibitModel(activeExhibit);
+  });
+}
 
 function renderCase() {
   setStep('count');
@@ -154,15 +179,26 @@ function renderSummary() {
 
 renderCase();
 
-const viewer = document.querySelector('#crown-viewer');
-const resetView = document.querySelector('#reset-view');
+const models = {
+  crown: { asset: 'xiaoduan-crown-web.glb', reset: '#reset-view' },
+  yuntai: { asset: 'juyongguan-yuntai-web.glb', reset: '#reset-yuntai-view', displayHeight: .36, wide: true, heading: -Math.PI / 2 },
+};
+const startedModels = new Set();
 
-import('./crown-viewer.js')
-  .then(({ mountCrown }) => mountCrown(viewer))
-  .then((controls) => {
-    resetView.disabled = false;
-    resetView.addEventListener('click', () => controls.reset());
-  })
-  .catch(() => {
-    viewer.textContent = '当前无法显示三维模型，可继续完成对账。';
-  });
+async function loadExhibitModel(exhibit) {
+  if (startedModels.has(exhibit)) return;
+  startedModels.add(exhibit);
+  const viewer = document.querySelector(`#${exhibit}-viewer`);
+  const options = models[exhibit];
+  const reset = document.querySelector(options.reset);
+  try {
+    const { mountModel } = await import('./crown-viewer.js');
+    const controls = await mountModel(viewer, options);
+    reset.disabled = false;
+    reset.addEventListener('click', () => controls.reset());
+  } catch {
+    viewer.textContent = '当前无法显示三维模型，可继续深度探索。';
+  }
+}
+
+loadExhibitModel('crown');

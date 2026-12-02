@@ -1,0 +1,10 @@
+居庸关云台三维重建
+
+南面、北面参考照片：BabelStone / Wikimedia Commons
+https://commons.wikimedia.org/wiki/File:Yuntai_south_side.jpg
+https://commons.wikimedia.org/wiki/File:Yuntai_north_side.jpg
+照片许可：CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+
+照片经过裁剪和背景遮罩，并用于 Tripo 多视图重建。
+展示模型 juyongguan-yuntai-web.glb 经贴图颜色校正、分离网格清理及 Meshopt 压缩，
+按 CC BY-SA 3.0 提供。模型中的石刻及遮挡区域有 AI 推断。

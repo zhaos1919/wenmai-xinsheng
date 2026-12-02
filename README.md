@@ -51,3 +51,13 @@ npm run preview
 - [第三方凤冠模型目录](https://www.3d66.com/collection-3d/gufengfengguan.html)列有同名带贴图模型。购买或接入前应核对正面、背面、侧面和细节，并确认许可涵盖经转换后的网页发布。
 
 待取得可用资产后优先核对冠胎轮廓、冠前八凤与冠后一凤的位置、金龙花丝、点翠和六扇博鬓，再导出供网页加载的 GLB。
+
+## 云台三维展台
+
+从顶栏切到「居庸关云台」，可以旋转查看汉白玉台座和南北贯通的折角券门。展台使用 Tripo H 系列的实拍多视图重建，已清除分离的植物和屋顶悬浮片，并校正贴图中的天空串色。此次生成消耗 30 Tripo 积分。石刻和遮挡处的细部采用示意表达。照片作者、来源和许可见 `public/models/yuntai-sources.txt`。六体文字标签位于模型下方，点击查看线索。
+
+- [北京市文物局 · 居庸关、云台](https://wwj.beijing.gov.cn/bjww/wwjzzcslm/1737418/1738088/1742737/523226/index.html)
+- [北京旅游网 · 居庸关关城云台](https://s.visitbeijing.com.cn/index.php/attraction/101252)
+- [北京旅游网 · 居庸关云台上顶尺寸](https://www.visitbeijing.com.cn/article/47QkYlEP5Si)
+
+程序化初版可使用 `node tools/build-yuntai.mjs` 重新导出 `public/models/juyongguan-yuntai.glb`。

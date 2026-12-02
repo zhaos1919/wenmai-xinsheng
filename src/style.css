@@ -283,7 +283,7 @@ body {
 
 .evidence-pair dd { margin: 4px 0 0; font-weight: 700; }
 
-#crown-viewer {
+.model-viewer {
   display: grid;
   place-items: center;
   width: 100%;
@@ -293,14 +293,14 @@ body {
   text-align: center;
 }
 
-#crown-viewer canvas {
+.model-viewer canvas {
   display: block;
   width: 100%;
   height: 100%;
   cursor: grab;
 }
 
-#crown-viewer canvas:active { cursor: grabbing; }
+.model-viewer canvas:active { cursor: grabbing; }
 
 .viewer-tools {
   display: flex;
@@ -350,4 +350,95 @@ body {
   .showcase { grid-template-rows: minmax(260px, 1fr) auto auto; }
   .muse-panel { position: relative; inset: auto; width: auto; max-height: none; margin: 16px 24px 24px; }
   .m-disc { top: min(380px, 50%); }
+}
+
+.scene-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.scene-tab {
+  border: 0;
+  background: transparent;
+  color: var(--white);
+  font-family: var(--font-body);
+  cursor: pointer;
+}
+
+.scene-tab[aria-pressed="true"] {
+  background: var(--amber);
+  color: var(--ink);
+}
+
+[data-scene][hidden] { display: none; }
+
+.explore-block .script-progress {
+  margin-top: 12px;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.yuntai-showcase {
+  grid-template-rows: minmax(280px, 1fr) auto auto auto;
+}
+
+.yuntai-showcase .model-viewer { color: var(--white); }
+
+.yuntai-inscriptions {
+  width: min(calc(100% - 48px), 620px);
+  padding-bottom: 18px;
+}
+
+#script-hotspots {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
+#script-hotspots button {
+  min-height: 44px;
+  padding: 6px 4px;
+  border: var(--card-border);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 14px var(--font-body);
+  cursor: pointer;
+}
+
+#script-hotspots button[data-seen] { border-color: var(--amber); }
+#script-hotspots button[aria-pressed="true"] { background: var(--amber); }
+
+.yuntai-caption { text-align: center; }
+
+.yuntai-caption a { color: inherit; }
+
+.script-note {
+  min-height: 62px;
+  padding: 12px 16px;
+  border: var(--card-border);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--card-shadow);
+}
+
+.script-note p { margin: 4px 0 0; }
+
+@media (min-width: 761px) {
+  .yuntai-showcase .model-viewer {
+    width: 72%;
+    justify-self: end;
+  }
+}
+
+@media (max-width: 760px) {
+  .stage:has(.yuntai-showcase:not([hidden])) {
+    grid-template-rows: auto minmax(425px, 1fr) auto;
+  }
+
+  .yuntai-showcase { grid-template-rows: minmax(245px, 1fr) auto auto auto; }
+  #script-hotspots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
