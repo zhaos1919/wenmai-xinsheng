@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>对账 · 一顶凤冠的账</title>
+    <link rel="stylesheet" href="./src/style.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <span class="brand">Interacti<span>Muse</span></span>
+      <span class="scene-tab">昌平文脉</span>
+      <button type="button" class="muse-start" id="open-comparison" aria-controls="comparison-panel" aria-expanded="false">开始深度探索</button>
+    </header>
+    <main class="stage">
+      <div class="memphis-layer" aria-hidden="true">
+        <span class="m-disc"></span>
+        <span class="m-dot"></span>
+        <span class="m-zig"></span>
+        <span class="m-bar"></span>
+        <span class="m-squiggle"></span>
+        <span class="m-dot-sm"></span>
+      </div>
+      <aside class="info-panel" aria-labelledby="exhibit-title">
+        <h1 id="exhibit-title">九龙九凤冠</h1>
+        <p class="info-sub">明代 · 定陵出土</p>
+        <section class="explore-block" aria-labelledby="explore-title">
+          <h2 id="explore-title">器形探索</h2>
+          <p>沿展签清点构件，再对照两份材料。</p>
+        </section>
+      </aside>
+      <section class="showcase" aria-label="凤冠三维展台">
+        <div id="crown-viewer" aria-label="凤冠三维模型">正在加载凤冠…</div>
+        <div class="viewer-tools">
+          <span>拖动旋转 · 滚动缩放</span>
+          <button type="button" id="reset-view" disabled>回正</button>
+        </div>
+        <p class="viewer-caption">AI 多视图重建 · 参考国博实物照片</p>
+      </section>
+      <aside class="muse-panel" id="comparison-panel" aria-label="深度探索" hidden>
+          <button type="button" class="muse-close" aria-label="退出深度探索">×</button>
+          <div class="muse-steps" aria-label="探索阶段">
+            <span class="muse-step" data-step="count">清点</span>
+            <span class="muse-step" data-step="compare">比对</span>
+            <span class="muse-step" data-step="evidence">证据</span>
+            <span class="muse-step" data-step="summary">总结</span>
+          </div>
+          <p class="prototype-note">构件清点示意图</p>
+          <p id="round-progress"></p>
+          <div id="round"></div>
+          <noscript>请启用 JavaScript 进入体验。</noscript>
+      </aside>
+    </main>
+    <footer class="footbar"><span>InteractiMuse · 智触博物</span><span>对账 · 一顶凤冠的账</span></footer>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

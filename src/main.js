@@ -1,0 +1,168 @@
+const cases = [
+  {
+    name: '凤饰', mark: '◆', record: 4, exhibit: 9,
+    groups: [{ label: '冠前', count: 8 }, { label: '冠后', count: 1 }],
+    observation: '国博记录冠前有八只点翠金凤，冠后另有一只金凤。',
+  },
+  {
+    name: '翠云', mark: '●', record: 40, exhibit: 44,
+    groups: Array.from({ length: 4 }, () => ({ count: 11 })),
+    observation: '国博记载翠凤之间有四十四片翠云。清点图按数量分行展示。',
+  },
+];
+
+const regulationUrl = 'https://ctext.org/wiki.pl?chapter=884136&if=gb';
+const museumUrl = 'https://www.chnmuseum.cn/zx/gbxw/202603/t20260306_278223.shtml';
+
+const round = document.querySelector('#round');
+const progress = document.querySelector('#round-progress');
+const choices = ['可能对应不同场合', '可能记录于不同时间', '先看证据'];
+
+let index = 0;
+let results = [];
+
+const comparison = document.querySelector('#comparison-panel');
+const openComparison = document.querySelector('#open-comparison');
+const closeComparison = comparison.querySelector('.muse-close');
+
+function setStep(activeStep) {
+  for (const step of comparison.querySelectorAll('[data-step]')) {
+    if (step.dataset.step === activeStep) {
+      step.setAttribute('aria-current', 'step');
+    } else {
+      step.removeAttribute('aria-current');
+    }
+  }
+}
+
+openComparison.addEventListener('click', () => {
+  comparison.hidden = false;
+  openComparison.setAttribute('aria-expanded', 'true');
+  round.querySelector('h2').focus();
+});
+
+closeComparison.addEventListener('click', () => {
+  comparison.hidden = true;
+  openComparison.setAttribute('aria-expanded', 'false');
+  openComparison.focus();
+});
+
+comparison.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closeComparison.click();
+});
+
+function renderCase() {
+  setStep('count');
+  const item = cases[index];
+  progress.textContent = `对账 ${index + 1} / ${cases.length}`;
+  round.innerHTML = `
+    <form id="count-form">
+      <h2 tabindex="-1">清点${item.name}</h2>
+      <ul class="marks" aria-label="${item.name}清点示意">
+        ${item.groups.map(({ label, count }) => `
+          <li>${label ? `<span>${label}</span>` : ''}
+            <span class="mark-row">${Array.from({ length: count }, () => `<span aria-label="${item.name}" role="img">${item.mark}</span>`).join('')}</span>
+          </li>`).join('')}
+      </ul>
+      <label for="count">图上有多少${item.name}？</label>
+      <div class="count-actions">
+        <input id="count" type="number" min="0" step="1" required>
+        <button type="submit">核对数量</button>
+      </div>
+      <p class="feedback" role="status"></p>
+    </form>`;
+
+  round.querySelector('form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const count = round.querySelector('input');
+    if (count.valueAsNumber !== item.exhibit) {
+      round.querySelector('.feedback').textContent = '再数一次，每个符号代表一个构件。';
+      count.focus();
+      return;
+    }
+    renderComparison(item);
+  });
+}
+
+function renderComparison(item) {
+  setStep('compare');
+  round.innerHTML = `
+    <h2 tabindex="-1">比对${item.name}</h2>
+    <dl class="evidence-pair">
+      <div><dt>永乐三年定制</dt><dd>${item.record}</dd></div>
+      <div><dt>国博馆藏实物</dt><dd>${item.exhibit}</dd></div>
+    </dl>
+    <p>两份材料的数量不同。你会先查什么？</p>
+    <div class="choice-actions">
+      ${choices.map((choice, choiceIndex) => `<button type="button" data-choice="${choiceIndex}">${choice}</button>`).join('')}
+    </div>`;
+
+  round.querySelectorAll('[data-choice]').forEach((button) => {
+    button.addEventListener('click', () => showEvidence(item, Number(button.dataset.choice)));
+  });
+  round.querySelector('h2').focus();
+}
+
+function showEvidence(item, choiceIndex) {
+  setStep('evidence');
+  const notes = [
+    '可以先查两份材料是否对应同一种礼仪场合。这组数量只能确认差异，具体用途还需结合其他材料。',
+    '可以先查条文版本和实物年代。条文在这里记录的是永乐三年定制，实物属于万历时期。仅凭这组数量无法确认差异何时出现。',
+    '两份材料能确认数量有差异。解释差异还需要用途、版本或年代等信息。',
+  ];
+
+  results.push({ name: item.name, difference: item.exhibit - item.record, choice: choices[choiceIndex] });
+  round.innerHTML = `
+    <h2 tabindex="-1">证据揭示</h2>
+    <p>国博馆藏实物比条文所载多 ${item.exhibit - item.record} 个${item.name}。</p>
+    <p>${item.observation}</p>
+    <p>${notes[choiceIndex]}</p>
+    <ul class="source-links">
+      <li><a href="${regulationUrl}" target="_blank" rel="noopener">《大明会典》卷六十 · 皇后冠服</a></li>
+      <li><a href="${museumUrl}" target="_blank" rel="noopener">中国国家博物馆 · 孝端皇后九龙九凤冠</a></li>
+    </ul>
+    <button type="button">${index + 1 < cases.length ? '继续清点' : '查看本局记录'}</button>`;
+
+  round.querySelector('button').addEventListener('click', () => {
+    index += 1;
+    if (index === cases.length) {
+      renderSummary();
+      return;
+    }
+    renderCase();
+    round.querySelector('h2').focus();
+  });
+  round.querySelector('h2').focus();
+}
+
+function renderSummary() {
+  setStep('summary');
+  progress.textContent = '本局完成';
+  round.innerHTML = `
+    <h2 tabindex="-1">本局记录</h2>
+    <ul>${results.map(({ name, difference, choice }) => `<li>${name}多 ${difference} 个 · ${choice}</li>`).join('')}</ul>
+    <p>已核对两项数量差异。还可以继续查两份材料的年代、用途和适用范围。</p>
+    <button type="button">再玩一轮</button>`;
+  round.querySelector('button').addEventListener('click', () => {
+    index = 0;
+    results = [];
+    renderCase();
+    round.querySelector('h2').focus();
+  });
+  round.querySelector('h2').focus();
+}
+
+renderCase();
+
+const viewer = document.querySelector('#crown-viewer');
+const resetView = document.querySelector('#reset-view');
+
+import('./crown-viewer.js')
+  .then(({ mountCrown }) => mountCrown(viewer))
+  .then((controls) => {
+    resetView.disabled = false;
+    resetView.addEventListener('click', () => controls.reset());
+  })
+  .catch(() => {
+    viewer.textContent = '当前无法显示三维模型，可继续完成对账。';
+  });
