@@ -442,3 +442,74 @@ body {
   .yuntai-showcase { grid-template-rows: minmax(245px, 1fr) auto auto auto; }
   #script-hotspots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+.viewer-tools { flex-wrap: wrap; }
+.viewer-tools button:disabled { opacity: .55; cursor: default; }
+
+.task-hint {
+  margin: 5px 0 8px;
+  font-size: 13px;
+}
+
+.followup {
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+  border: 0;
+}
+
+.followup legend { padding: 0; font-weight: 700; }
+.count-actions button:disabled { opacity: .62; cursor: default; }
+.evidence-pair mark { background: var(--amber); color: var(--ink); }
+
+.gesture-toggle {
+  padding: 7px 12px;
+  border: 1px solid var(--teal);
+  border-radius: var(--card-radius);
+  background: transparent;
+  color: var(--white);
+  font: 700 13px var(--font-body);
+  cursor: pointer;
+}
+
+.gesture-toggle[aria-pressed="true"] { background: var(--teal); color: var(--ink); }
+.gesture-toggle:disabled { cursor: progress; }
+
+.gesture-preview, .gesture-status {
+  position: fixed;
+  z-index: 5;
+  right: 16px;
+  bottom: 16px;
+  max-width: calc(100vw - 32px);
+  padding: 10px;
+  border: var(--card-border);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.gesture-preview { width: 190px; }
+.gesture-preview p { margin: 5px 0 0; }
+.gesture-status { margin: 0; }
+.gesture-video { position: relative; }
+.gesture-video video { display: block; width: 100%; transform: scaleX(-1); }
+.gesture-video canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+#gesture-cursor {
+  position: fixed;
+  z-index: 6;
+  width: 16px;
+  height: 16px;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--amber);
+  pointer-events: none;
+}
+
+#script-hotspots button[data-gesture-hover] { outline: 3px solid var(--amber); }
+
+@media (max-width: 760px) {
+  .gesture-preview { position: relative; inset: auto; margin: 12px 24px; }
+}

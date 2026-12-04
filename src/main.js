@@ -1,4 +1,5 @@
 import './yuntai.js';
+import { setupGestures } from './input/gestures.js';
 
 const cases = [
   {
@@ -90,6 +91,7 @@ function renderCase() {
           </li>`).join('')}
       </ul>
       <label for="count">图上有多少${item.name}？</label>
+      ${item.name === '凤饰' ? '<p class="task-hint">转看冠后找一找。模型用于观察，计数请以展签示意为准。</p>' : ''}
       <div class="count-actions">
         <input id="count" type="number" min="0" step="1" required>
         <button type="submit">核对数量</button>
@@ -117,11 +119,37 @@ function renderComparison(item) {
       <div><dt>永乐三年定制</dt><dd>${item.record}</dd></div>
       <div><dt>国博馆藏实物</dt><dd>${item.exhibit}</dd></div>
     </dl>
-    <p>两份材料的数量不同。你会先查什么？</p>
-    <div class="choice-actions">
-      ${choices.map((choice, choiceIndex) => `<button type="button" data-choice="${choiceIndex}">${choice}</button>`).join('')}
-    </div>`;
+    <form>
+      <label for="difference">实物比条文记载多多少？</label>
+      <div class="count-actions">
+        <input id="difference" type="number" min="0" step="1" required>
+        <button type="submit">核对差值</button>
+      </div>
+      <p class="feedback" role="status"></p>
+    </form>
+    <fieldset class="followup" hidden>
+      <legend>你想先查什么？</legend>
+      <div class="choice-actions">
+        ${choices.map((choice, choiceIndex) => `<button type="button" data-choice="${choiceIndex}">${choice}</button>`).join('')}
+      </div>
+    </fieldset>`;
 
+  const differenceForm = round.querySelector('form');
+  differenceForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const input = round.querySelector('#difference');
+    if (input.valueAsNumber !== item.exhibit - item.record) {
+      round.querySelector('.feedback').textContent = '再用实物数量减去条文所列数量。';
+      input.focus();
+      return;
+    }
+    const followup = round.querySelector('.followup');
+    input.readOnly = true;
+    round.querySelector('button[type="submit"]').disabled = true;
+    round.querySelector('.feedback').textContent = '差值核对正确。';
+    followup.hidden = false;
+    followup.querySelector('button').focus();
+  });
   round.querySelectorAll('[data-choice]').forEach((button) => {
     button.addEventListener('click', () => showEvidence(item, Number(button.dataset.choice)));
   });
@@ -184,6 +212,7 @@ const models = {
   yuntai: { asset: 'juyongguan-yuntai-web.glb', reset: '#reset-yuntai-view', displayHeight: .36, wide: true, heading: -Math.PI / 2 },
 };
 const startedModels = new Set();
+const modelControls = new Map();
 
 async function loadExhibitModel(exhibit) {
   if (startedModels.has(exhibit)) return;
@@ -191,14 +220,27 @@ async function loadExhibitModel(exhibit) {
   const viewer = document.querySelector(`#${exhibit}-viewer`);
   const options = models[exhibit];
   const reset = document.querySelector(options.reset);
+  const opposite = viewer.closest('.showcase').querySelector('[data-opposite]');
   try {
     const { mountModel } = await import('./crown-viewer.js');
     const controls = await mountModel(viewer, options);
+    modelControls.set(exhibit, controls);
     reset.disabled = false;
     reset.addEventListener('click', () => controls.reset());
+    opposite.disabled = false;
+    opposite.addEventListener('click', () => controls.lookOpposite());
   } catch {
     viewer.textContent = '当前无法显示三维模型，可继续深度探索。';
   }
 }
 
 loadExhibitModel('crown');
+
+setupGestures({
+  getControls: () => modelControls.get(activeExhibit),
+  canPoint: () => activeExhibit === 'yuntai' && panels.yuntai.hidden,
+  switchExhibit(step) {
+    const index = [...exhibitButtons].findIndex((button) => button.dataset.exhibit === activeExhibit);
+    exhibitButtons[(index + step + exhibitButtons.length) % exhibitButtons.length].click();
+  },
+});

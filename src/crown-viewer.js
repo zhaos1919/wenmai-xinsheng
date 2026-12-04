@@ -55,5 +55,28 @@ export async function mountModel(container, { asset, displayHeight = .485, wide 
     renderer.setSize(container.clientWidth, container.clientHeight, false);
     render();
   }).observe(container);
-  return controls;
+  return {
+    reset: () => controls.reset(),
+    rotate(yaw, pitch) {
+      controls.rotateLeft(yaw);
+      controls.rotateUp(pitch);
+    },
+    zoom(delta) {
+      const offset = camera.position.clone().sub(controls.target);
+      const distance = THREE.MathUtils.clamp(
+        offset.length() * Math.exp(-delta * .15), controls.minDistance, controls.maxDistance,
+      );
+      camera.position.copy(controls.target).add(offset.setLength(distance));
+      controls.update();
+    },
+    lookOpposite() {
+      controls.reset();
+      const offset = camera.position.clone().sub(controls.target);
+      offset.x *= -1;
+      offset.z *= -1;
+      camera.position.copy(controls.target).add(offset);
+      controls.update();
+      render();
+    },
+  };
 }

@@ -13,6 +13,7 @@
         <button type="button" class="scene-tab" data-exhibit="crown" aria-pressed="true">九龙九凤冠</button>
         <button type="button" class="scene-tab" data-exhibit="yuntai" aria-pressed="false">居庸关云台</button>
       </nav>
+      <button type="button" class="gesture-toggle" id="gesture-toggle" aria-pressed="false">开启手势</button>
       <button type="button" class="muse-start" id="open-comparison" aria-controls="comparison-panel" aria-expanded="false">开始深度探索</button>
     </header>
     <main class="stage">
@@ -36,6 +37,7 @@
         <div id="crown-viewer" class="model-viewer" aria-label="凤冠三维模型">正在加载凤冠…</div>
         <div class="viewer-tools">
           <span>拖动旋转 · 滚动缩放</span>
+          <button type="button" data-opposite disabled>转看冠后</button>
           <button type="button" id="reset-view" disabled>回正</button>
         </div>
         <p class="viewer-caption">AI 多视图重建 · 参考国博实物照片</p>
@@ -53,6 +55,7 @@
         <div id="yuntai-viewer" class="model-viewer" aria-label="云台三维模型">正在加载云台…</div>
         <div class="viewer-tools">
           <span>拖动旋转 · 滚动缩放</span>
+          <button type="button" data-opposite disabled>查看另一端券门</button>
           <button type="button" id="reset-yuntai-view" disabled>回正</button>
         </div>
         <p class="viewer-caption yuntai-caption">AI 多视图重建 · 石刻细节为示意 · <a href="./models/yuntai-sources.txt" target="_blank" rel="noopener">图片来源</a></p>
@@ -80,6 +83,17 @@
       </aside>
     </main>
     <footer class="footbar"><span>InteractiMuse · 智触博物</span><span>对账 · 一顶凤冠的账</span></footer>
+    <aside class="gesture-preview" id="gesture-preview" aria-label="手势识别预览" hidden>
+      <div class="gesture-video">
+        <video id="gesture-video" muted playsinline></video>
+        <canvas id="gesture-canvas" aria-hidden="true"></canvas>
+      </div>
+      <span id="gesture-badge">无手</span>
+      <p>张掌旋转 · 双手开合缩放 · 比耶回正</p>
+      <p>双手指向切换 · 云台食指定位、握拳查看</p>
+    </aside>
+    <p id="gesture-status" class="gesture-status" role="status" hidden></p>
+    <div id="gesture-cursor" aria-hidden="true" hidden></div>
     <script type="module" src="./src/main.js"></script>
   </body>
 </html>

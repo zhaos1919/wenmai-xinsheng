@@ -39,37 +39,46 @@ for (const [name, description] of scripts) {
   hotspots.append(button);
 }
 
-const feedback = [
-  '先对照两份资料的地点、时代和文字总数。它们都在说明元代居庸关云台的六体石刻。修缮资料把其中一项具体写成“八思巴蒙文”。',
-  '两份资料都列出六种文字。要判断名称的关系，可以先核对它们描述的地点和对象，再看修缮资料如何写出具体名称。',
-];
-
 function renderQuestion() {
   round.innerHTML = `
-    <h2 tabindex="-1">比对云台资料</h2>
+    <h2 tabindex="-1">在名单中找到对应项</h2>
     <dl class="evidence-pair">
       <div><dt>文旅讲解</dt><dd>蒙古</dd></div>
-      <div><dt>文物修缮资料</dt><dd>八思巴蒙文</dd></div>
+      <div><dt>修缮资料</dt><dd>待匹配</dd></div>
     </dl>
-    <p>两份资料写法不同。怎样判断它们是不是在说同一项？</p>
+    <p>两份资料都在介绍云台的六体石刻。修缮资料里，哪一项和「蒙古」对应？</p>
     <div class="choice-actions">
-      <button type="button">先核对地点和六体名单</button>
-      <button type="button">先看证据</button>
-    </div>`;
-  round.querySelectorAll('button').forEach((button, index) => {
-    button.addEventListener('click', () => renderEvidence(index));
-  });
+      <button type="button" data-match="tibetan">藏文</button>
+      <button type="button" data-match="phags-pa">八思巴蒙文</button>
+      <button type="button" data-match="tangut">西夏文</button>
+      <button type="button" data-match="evidence">先看证据</button>
+    </div>
+    <p class="feedback" role="status"></p>`;
+  for (const button of round.querySelectorAll('[data-match]')) {
+    button.addEventListener('click', () => {
+      const match = button.dataset.match;
+      if (match === 'phags-pa' || match === 'evidence') {
+        renderEvidence(match === 'phags-pa');
+        return;
+      }
+      round.querySelector('.feedback').textContent = `两份名单都已单列「${button.textContent}」。试试找名称里带有「蒙文」的一项。`;
+    });
+  }
 }
 
-function renderEvidence(index) {
+function renderEvidence(matched) {
   round.innerHTML = `
     <h2 tabindex="-1">证据揭示</h2>
-    <p>${feedback[index]}</p>
+    <p>${matched ? '匹配正确。' : ''}对照两份名单，找出它们对同一项的不同叫法。</p>
+    <dl class="evidence-pair">
+      <div><dt>文旅讲解</dt><dd>梵、藏、<mark>蒙古</mark>、西夏、维吾尔、汉</dd></div>
+      <div><dt>修缮资料</dt><dd>梵文、藏文、<mark>八思巴蒙文</mark>、维吾尔文、西夏文、汉文</dd></div>
+    </dl>
+    <p>两份资料讲的是同一处石刻。修缮资料把「蒙古」具体写作「八思巴蒙文」。</p>
     <ul class="source-links">
       <li><a href="${sources.guide}" target="_blank" rel="noopener">北京市文旅局 · 云台讲解</a></li>
       <li><a href="${sources.conservation}" target="_blank" rel="noopener">北京市文物局 · 云台保护与修缮</a></li>
     </ul>
-    <p>本轮比对完成。已查看 ${seen.size} / ${scripts.length} 种文字线索。</p>
     <button type="button">重新比对</button>`;
   round.querySelector('button').addEventListener('click', () => {
     renderQuestion();
